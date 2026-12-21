@@ -797,6 +797,20 @@ set_timeout(3600 * 1000, hourly)
 ---------------------------------------------------------------------------
 provide("list", function(filter) return staffList(filter or "active") end)
 provide("counts", function() return counts() end)
+-- For a staff panel that shows these reports itself (HEADKNOCKA-BRAXIS's Reports tab).
+provide("detail", function(id)
+	local r = find(id)
+	return r and detail(r, true) or nil
+end)
+-- A staff action as staff member `src`: "msg" {id, text} or any of the panel's ("state", "tag", "title", ...).
+provide("staffDo", function(src, op, a)
+	src = tonumber(src)
+	if not src or not isStaff(src) then return false, T.notStaff end
+	a = type(a) == "table" and a or {}
+	if op == "msg" then return message(src, a) end
+	return staffAct(src, tostring(op), a)
+end)
+
 -- Make a report from another resource, e.g. an anticheat: as player `src` (or 0 for the server, shown as
 -- "System"). Skips the player's cooldown and limits. Returns the new report's id, or nil and why.
 provide("create", function(src, title, text)

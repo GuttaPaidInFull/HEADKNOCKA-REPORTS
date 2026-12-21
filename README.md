@@ -5,7 +5,7 @@ between the player, anyone staff add to it, and staff, with a timeline of everyt
 
 Works on any FasterMP server, with any framework or none. With
 [HEADKNOCKA-BRAXIS](https://github.com/GuttaPaidInFull/HEADKNOCKA-BRAXIS) it uses Braxis's staff ranks, its
-player actions run through Braxis (same checks, same staff log), and the panel gets a Reports tab.
+player actions run through Braxis (same checks, same staff log), and Braxis's Reports tab shows these reports.
 
 ![A report, staff view](docs/report.png)
 
@@ -92,6 +92,8 @@ Server side:
 -- open a report from your own script, e.g. an anticheat (src 0 = "System"); returns its id
 local id = call("HEADKNOCKA-REPORTS", "create", 0, "Anticheat: speed", "Moved 400 m in one second")
 call("HEADKNOCKA-REPORTS", "note", id, "Kicked automatically.") -- a system line in the report's chat
+call("HEADKNOCKA-REPORTS", "detail", id)                 -- a report as staff see it
+call("HEADKNOCKA-REPORTS", "staffDo", src, "msg", { id = id, text = "On my way" }) -- or "state", "tag", "title" ...
 call("HEADKNOCKA-REPORTS", "counts")             -- {new = 2, progress = 1, ...}
 call("HEADKNOCKA-REPORTS", "list", "active")     -- "active", "unclaimed", "solved" or "all": newest first
 call("HEADKNOCKA-REPORTS", "open", src, "staff") -- open the menu for src ("player" or "staff")

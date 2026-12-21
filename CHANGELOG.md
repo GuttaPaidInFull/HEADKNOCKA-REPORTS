@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.0
+- `detail` and `staffDo` for other resources: HEADKNOCKA-BRAXIS 1.4's Reports tab lists, answers and solves these reports inside its own panel.
+
 ## 2.0.0
 
 A new panel and a lot more to it.
