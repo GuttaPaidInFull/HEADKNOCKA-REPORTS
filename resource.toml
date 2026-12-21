@@ -1,0 +1,6 @@
+description = "HEADKNOCKA-REPORTS: an in-game report menu for FasterMP. /report for players, /reports for staff (claim, reply, go to, bring, close), Discord webhook, Braxis tab. Works on any FasterMP server."
+version = "1.0.0"
+server_scripts = ["config.luau", "server.luau"]
+client_scripts = ["config.luau", "client.luau"]
+ui_page = "html/index.html"
+files = ["html/index.html", "html/style.css", "html/app.js", "html/fonts/figtree.woff2", "html/fonts/saira-condensed-800.woff2"]
