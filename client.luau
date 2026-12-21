@@ -1,6 +1,7 @@
--- HEADKNOCKA-REPORTS (client) 1.0.0: the report menu (html/), notices, and staff teleports.
+-- HEADKNOCKA-REPORTS (client) 2.0.0: the report menu (html/), notices, staff teleports, and the
+-- hidden state: the menu tucked away with a small banner, brought back with Config.hideKey or /report.
 
-local isOpen = false
+local mode = "closed" -- closed, open, hidden
 local rseq = 0
 
 local function send(action, data)
@@ -18,41 +19,49 @@ local function setTyping(on)
 	pcall(input.text, on)
 end
 
-local function show(view)
-	isOpen = true
-	SetNuiFocus(true, true)
-	setTyping(true)
-	send("open", view)
+local function focus(on)
+	SetNuiFocus(on, on)
+	setTyping(on)
 end
 
-local function hide()
-	if not isOpen then return end
-	isOpen = false
-	SetNuiFocus(false, false)
-	setTyping(false)
+local function show()
+	mode = "open"
+	focus(true)
+	send("show")
+end
+
+local function close()
+	if mode == "closed" then return end
+	mode = "closed"
+	focus(false)
 	send("close")
+	net.emit("hkr:do", "closed", {}, 0)
 end
 
-net.on("hkr:open", function(view)
-	show(view == "staff" and "staff" or "player")
+net.on("hkr:open", function(d)
+	if type(d) ~= "table" then return end
+	if mode == "hidden" then return show() end -- /report while tucked away: bring it back as it was
+	mode = "open"
+	focus(true)
+	send("open", d)
 end)
 
-net.on("hkr:state", function(s)
-	if type(s) == "table" then send("state", s) end
+net.on("hkr:done", function(rid, ok, why, data)
+	send("done", { rid = rid, ok = ok == true, why = why, data = data })
 end)
 
-net.on("hkr:counts", function(c)
-	if type(c) == "table" then send("counts", c) end
-end)
-
-net.on("hkr:done", function(rid, ok, why)
-	send("done", { rid = rid, ok = ok == true, why = why })
-end)
+for _, name in { "report", "gone", "counts", "listChanged", "staffChat" } do
+	net.on("hkr:" .. name, function(d)
+		send(name, d)
+	end)
+end
 
 net.on("hkr:toast", function(t)
 	if type(t) ~= "table" then return end
-	local text = (t.title and (t.title .. ": ") or "") .. tostring(t.text or "")
-	if not pcall(ui.notify, text, 6000) then print("[reports] " .. text) end
+	if mode ~= "open" then
+		local text = (t.title and (t.title .. ": ") or "") .. tostring(t.text or "")
+		if not pcall(ui.notify, text, 6000) then print("[reports] " .. text) end
+	end
 	send("toast", t)
 end)
 
@@ -60,10 +69,14 @@ net.on("hkr:ping", function()
 	send("ping")
 end)
 
--- Staff: go to someone, bring someone, go to where a report was made.
+-- Staff: go to someone, or to where a report was made.
 net.on("hkr:tp", function(pos)
 	if type(pos) ~= "table" or not tonumber(pos.x) then return end
-	hide()
+	if mode == "open" then
+		mode = "hidden"
+		focus(false)
+		send("hide")
+	end
 	pcall(teleport.to, pos.x, pos.y, pos.z, true, { direct = true })
 end)
 
@@ -76,13 +89,28 @@ RegisterNUICallback("do", function(d, cb)
 end)
 
 RegisterNUICallback("close", function(_, cb)
-	hide()
+	close()
+	cb({ ok = true })
+end)
+
+RegisterNUICallback("hide", function(_, cb)
+	if mode == "open" then
+		mode = "hidden"
+		focus(false)
+		send("hide")
+	end
 	cb({ ok = true })
 end)
 
 local HANDED = { "left", "right", "home", "end", "delete" }
+local hideKey = string.lower(tostring(Config.hideKey or "j"))
 on("tick", function()
-	if not (isOpen and typing) then return end
+	if mode == "hidden" then
+		local ok, down = pcall(input.pressed, hideKey)
+		if ok and down then show() end
+		return
+	end
+	if not (mode == "open" and typing) then return end
 	local text, keys = input.typed(), {}
 	for _, k in HANDED do
 		if input.has_key(k) and input.pressed(k) then table.insert(keys, k) end
@@ -91,5 +119,8 @@ on("tick", function()
 end)
 
 on("resource_stopping", function()
-	hide()
+	if mode ~= "closed" then
+		mode = "closed"
+		focus(false)
+	end
 end)
