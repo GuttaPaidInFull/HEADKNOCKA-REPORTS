@@ -1,9 +1,9 @@
 # HEADKNOCKA-REPORTS
 
-In-game reports for [FasterMP](https://github.com/traidy2222/FasterMP) servers. Each report is a live chat
+In-game reports for roleplay servers. Each report is a live chat
 between the player, anyone staff add to it, and staff, with a timeline of everything done to it.
 
-Works on any FasterMP server, with any framework or none. With
+Works with any framework or none. With
 [HEADKNOCKA-BRAXIS](https://github.com/GuttaPaidInFull/HEADKNOCKA-BRAXIS) it uses Braxis's staff ranks, its
 player actions run through Braxis (same checks, same staff log), and Braxis's Reports tab shows these reports.
 
@@ -15,8 +15,8 @@ player actions run through Braxis (same checks, same staff log), and Braxis's Re
 
 ## What you need
 
-- A FasterMP server. That's all: no framework, no database, no changes to FasterMP itself. It only uses
-  FasterMP's documented script API and NUI calls.
+- A server. That's all: no framework, no database, no changes to the server itself. It only uses
+  the documented script API and NUI calls.
 - Optional: HEADKNOCKA-BRAXIS (staff ranks, and the Spectate, Freeze, Heal, Revive, Send back buttons).
 
 ## What it does
